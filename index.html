@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pipes & Tanks — Wholesale</title>
+
+<style>
+  :root{
+    --primary:#7b61ff;
+    --accent:#ff7ab6;
+    --card:#ffffff;
+    --muted:#f2eefe;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:#1eb8ab;font-family:Arial;padding-bottom:100px;}
+
+  /* TOP LOGO */
+  #top-banner{
+    background:black;padding:16px 0;text-align:center;
+  }
+  #top-banner img{height:130px;}
+
+  /* HEADER */
+  header{
+    background:linear-gradient(90deg,var(--primary),var(--accent));
+    color:#fff;padding:14px 16px;display:flex;
+    justify-content:space-between;align-items:center;
+  }
+  .brand{display:flex;gap:16px;align-items:center;}
+  .logo-box{
+    width:60px;height:40px;border-radius:10px;
+    background:#ffffff22;display:flex;align-items:center;
+    justify-content:center;font-weight:bold;
+  }
+
+  .wrap{max-width:1000px;margin:15px auto;padding:0 14px;}
+
+  /* Search */
+  .controls{display:flex;gap:10px;margin-bottom:14px;}
+  .search{
+    flex:1;background:#fff;padding:8px 10px;border-radius:12px;
+    display:flex;gap:6px;align-items:center;box-shadow:0 4px 14px #0001;
+  }
+  .search input{flex:1;border:0;outline:none;font-size:15px;}
+
+  .btn-light{
+    padding:8px 10px;background:#fff;border:1px solid #ccc;
+    border-radius:10px;font-weight:bold;cursor:pointer;
+  }
+
+  /* Categories */
+  .categories{display:flex;gap:10px;margin-bottom:10px;overflow-x:auto;}
+  .cat{
+    padding:8px 14px;border-radius:20px;background:#ffffffaa;
+    cursor:pointer;font-weight:bold;white-space:nowrap;
+  }
+  .cat.active{background:linear-gradient(90deg,var(--primary),var(--accent));color:#fff;}
+
+  /* Products */
+  .grid{
+    display:grid;gap:12px;
+    grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  }
+  .card{
+    background:#fff;border-radius:14px;padding:10px;
+    box-shadow:0 6px 14px #0002;
+  }
+  .imgwrap{height:120px;border-radius:10px;overflow:hidden;}
+  .imgwrap img{width:100%;height:100%;object-fit:cover;}
+  .card h3{margin:10px 0 5px;font-size:16px;}
+  .desc{font-size:13px;color:#555;min-height:35px;}
+  .price-and-actions{
+    display:flex;justify-content:space-between;margin-top:10px;
+  }
+  .btn{
+    background:linear-gradient(90deg,var(--primary),var(--accent));
+    color:#fff;padding:8px 12px;border-radius:10px;border:0;
+    cursor:pointer;font-weight:bold;
+  }
+
+  /* CART PANEL */
+  #cartPanel{
+    position:fixed;right:10px;bottom:85px;width:300px;
+    max-height:70vh;background:#fff;padding:12px;border-radius:12px;
+    box-shadow:0 10px 30px #0004;overflow:auto;display:none;
+  }
+  .cart-item{
+    display:flex;gap:10px;background:var(--muted);
+    border-radius:10px;padding:8px;margin-bottom:8px;
+  }
+  .cart-item img{width:60px;height:50px;border-radius:6px;object-fit:cover;}
+  .qty{
+    display:flex;gap:6px;margin-top:6px;
+  }
+  .qty button{
+    padding:5px 8px;border:0;background:#ddd;border-radius:8px;cursor:pointer;
+  }
+
+  /* FLOAT CART BUTTON */
+  .floating-cart{
+    position:fixed;right:16px;bottom:20px;
+  }
+  .cart-btn{
+    padding:12px 18px;border-radius:50px;border:0;
+    background:linear-gradient(90deg,var(--primary),var(--accent));
+    color:#fff;font-weight:bold;cursor:pointer;
+  }
+
+  /* ADMIN POPUP */
+  #adminBox{
+    position:fixed;inset:0;background:#0005;
+    display:none;justify-content:center;align-items:center;
+  }
+  #adminCard{
+    background:#fff;padding:16px;border-radius:12px;
+    width:92%;max-width:400px;
+  }
+
+  .input{width:100%;padding:8px;margin-top:8px;border-radius:8px;border:1px solid #ccc;}
+  .prodRow{background:#fff;padding:10px;margin:8px 0;border-radius:10px;box-shadow:0 2px 8px #0001;}
+</style>
+</head>
+
+<body>
+
+<!-- TOP BANNER -->
+<div id="top-banner"><img src="Amutha Agencylogo.png.jpeg"></div>
+
+<!-- HEADER -->
+<header>
+  <div class="brand">
+    <div class="logo-box">PT</div>
+    <div>
+      <h2 style="margin:0;font-size:18px;">Pipes & Tanks</h2>
+      <small>E-Commerce</small>
+    </div>
+  </div>
+  <button id="btnAdmin" class="btn-light">Admin</button>
+</header>
+
+<div class="wrap">
+
+  <!-- SEARCH -->
+  <div class="controls">
+    <div class="search">
+      <input id="searchInput" placeholder="Search...">
+      <button id="clearSearch" class="btn-light">Clear</button>
+    </div>
+    <button id="openCart" class="btn-light">Cart</button>
+  </div>
+
+  <!-- CATEGORIES -->
+  <div id="categories" class="categories"></div>
+
+  <!-- PRODUCTS -->
+  <div id="productGrid" class="grid"></div>
+</div>
+
+<!-- FLOAT CART ICON -->
+<div class="floating-cart">
+  <button id="cartBtn" class="cart-btn">🛒 <span id="cartCount">0</span></button>
+</div>
+
+<!-- CART PANEL -->
+<div id="cartPanel">
+  <h3>Your Cart</h3>
+  <div id="cartItems"></div>
+  <div style="margin-top:10px;font-weight:bold;">
+    Total: ₹ <span id="cartTotal">0</span>
+  </div>
+  <button id="orderBtn" class="btn" style="width:100%;margin-top:10px;">Order on WhatsApp</button>
+</div>
+
+<!-- ADMIN MODAL -->
+<div id="adminBox">
+  <div id="adminCard">
+    <h3>Admin Access</h3>
+    <input type="password" id="adminPass" class="input" placeholder="Enter password">
+    <button id="adminLogin" class="btn" style="width:100%;margin-top:10px;">Login</button>
+
+    <h3 style="margin-top:20px;">Add Product</h3>
+    <input id="pTitle" class="input" placeholder="Title">
+    <input id="pPrice" class="input" placeholder="Price">
+    <input id="pCat" class="input" placeholder="Category">
+    <input id="pImg" class="input" placeholder="Image name (exact)">
+    <textarea id="pDesc" class="input" placeholder="Description"></textarea>
+    <button id="addProd" class="btn" style="width:100%;margin-top:10px;">Add Product</button>
+
+    <div id="adminProducts"></div>
+
+    <button id="closeAdmin" class="btn-light" style="margin-top:10px;width:100%;">Close</button>
+  </div>
+</div>
+
+<script>
+/* PRODUCT LIST WITH UPDATED IMAGES */
+let products = [
+  {id:"p1",title:"PVC Pipe 1 inch",desc:"Durable PVC pipe.",price:150,category:"Pipes",image:"pvc1img.jpeg"},
+  {id:"p2",title:"PVC Pipe 2 inch",desc:"Strong PVC pipe.",price:240,category:"Pipes",image:"pvc2img.jpeg"},
+  {id:"p3",title:"HDPE Underground Pipe",desc:"High strength pipe.",price:900,category:"Pipes",image:"hdpeimg.jpeg"},
+  {id:"p4",title:"Water Tank 500L",desc:"UV-resistant tank.",price:4200,category:"Tanks",image:"aquatank500.jpeg"},
+  {id:"p5",title:"Sintex Tank 1000L",desc:"Large heavy tank.",price:7500,category:"Tanks",image:"tank1000.jpeg"},
+  {id:"p6",title:"Pipe Elbow 90°",desc:"PVC elbow fitting.",price:30,category:"Fittings",image:"elbow.jpeg"}
+];
+
+let cart=[];
+
+/* RENDER CATEGORIES */
+function renderCategories(){
+  let cats=["All",...new Set(products.map(x=>x.category))];
+  let box=document.getElementById("categories");
+  box.innerHTML="";
+  cats.forEach(cat=>{
+    let c=document.createElement("div");
+    c.className="cat";
+    if(cat==="All") c.classList.add("active");
+    c.innerText=cat;
+    c.onclick=()=>{
+      document.querySelectorAll(".cat").forEach(x=>x.classList.remove("active"));
+      c.classList.add("active");
+      renderProducts(cat);
+    };
+    box.appendChild(c);
+  });
+}
+
+/* RENDER PRODUCTS */
+function renderProducts(filter="All",search=""){
+  let grid=document.getElementById("productGrid");
+  grid.innerHTML="";
+  products
+    .filter(p=>filter==="All"||p.category===filter)
+    .filter(p=>p.title.toLowerCase().includes(search.toLowerCase()))
+    .forEach(p=>{
+      let card=document.createElement("div");
+      card.className="card";
+      card.innerHTML=`
+        <div class="imgwrap"><img src="${p.image}"></div>
+        <h3>${p.title}</h3>
+        <div class="desc">${p.desc}</div>
+        <div class="price-and-actions">
+          <span>₹ ${p.price}</span>
+          <button class="btn" onclick="addToCart('${p.id}')">Add</button>
+        </div>`;
+      grid.appendChild(card);
+    });
+}
+
+/* CART FUNCTIONS */
+function addToCart(id){
+  let f=cart.find(x=>x.id===id);
+  if(f) f.qty++; else{
+    let p=products.find(x=>x.id===id);
+    cart.push({...p,qty:1});
+  }
+  updateCart();
+}
+
+function updateCart(){
+  document.getElementById("cartCount").innerText=
+    cart.reduce((a,b)=>a+b.qty,0);
+
+  let box=document.getElementById("cartItems");
+  box.innerHTML="";
+  let total=0;
+
+  cart.forEach((x,i)=>{
+    total+=x.qty*x.price;
+    box.innerHTML+=`
+      <div class="cart-item">
+        <img src="${x.image}">
+        <div>
+          <b>${x.title}</b>
+          <div>₹ ${x.price} × ${x.qty}</div>
+          <div class="qty">
+            <button onclick="changeQty(${i},-1)">-</button>
+            <button onclick="changeQty(${i},1)">+</button>
+          </div>
+        </div>
+      </div>`;
+  });
+
+  document.getElementById("cartTotal").innerText=total;
+}
+
+function changeQty(i,d){
+  cart[i].qty+=d;
+  if(cart[i].qty<=0) cart.splice(i,1);
+  updateCart();
+}
+
+/* CART PANEL */
+document.getElementById("cartBtn").onclick=()=>{
+  let p=document.getElementById("cartPanel");
+  p.style.display = p.style.display==="block"?"none":"block";
+};
+document.getElementById("openCart").onclick=()=>document.getElementById("cartPanel").style.display="block";
+
+/* WHATSAPP ORDER */
+document.getElementById("orderBtn").onclick=()=>{
+  if(cart.length===0){alert("Cart empty");return;}
+  let msg="*Order from Pipes & Tanks*%0A%0A";
+  cart.forEach(x=>msg+=`${x.title} × ${x.qty} = ₹ ${x.qty*x.price}%0A`);
+  msg+=`%0ATotal: ₹ ${document.getElementById("cartTotal").innerText}`;
+  window.open("https://wa.me/?text="+msg,"_blank");
+};
+
+/* SEARCH */
+document.getElementById("searchInput").oninput=e=>{
+  renderProducts("All",e.target.value);
+};
+document.getElementById("clearSearch").onclick=()=>{
+  searchInput.value="";renderProducts();
+};
+
+/* ADMIN PANEL */
+document.getElementById("btnAdmin").onclick=()=>{
+  document.getElementById("adminBox").style.display="flex";
+};
+
+document.getElementById("closeAdmin").onclick=()=>{
+  document.getElementById("adminBox").style.display="none";
+};
+
+document.getElementById("adminLogin").onclick=()=>{
+  if(document.getElementById("adminPass").value!=="admin123"){
+    alert("Wrong password");return;
+  }
+  alert("Admin logged in");
+};
+
+/* ADD PRODUCT */
+document.getElementById("addProd").onclick=()=>{
+  products.push({
+    id:"p"+Date.now(),
+    title:pTitle.value,
+    price:Number(pPrice.value),
+    category:pCat.value,
+    image:pImg.value,
+    desc:pDesc.value
+  });
+  renderProducts();
+  alert("Product Added");
+};
+
+/* INIT */
+renderCategories();
+renderProducts();
+updateCart();
+</script>
+
+</body>
+</html>
